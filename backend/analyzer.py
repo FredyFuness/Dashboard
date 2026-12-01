@@ -1,6 +1,7 @@
 """Infers column types from an uploaded spreadsheet and builds KPI / chart
 specs that the frontend can render directly with Recharts."""
 
+import csv
 import io
 import math
 from typing import Any
@@ -10,6 +11,9 @@ import numpy as np
 
 from insights import build_insights
 
+MAX_ROWS = 100_000
+MAX_COLUMNS = 200
+CSV_SHEET = "Datos CSV"
 MAX_CATEGORIES = 10
 MAX_CHARTS = 6
 PREVIEW_ROWS = 50
@@ -42,15 +46,52 @@ def list_sheets(file_bytes: bytes) -> list[str]:
         return xls.sheet_names
 
 
-def _read_sheet(file_bytes: bytes, sheet_name: str) -> pd.DataFrame:
-    df = pd.read_excel(io.BytesIO(file_bytes), sheet_name=sheet_name)
+def _normalize_frame(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(axis=1, how="all").dropna(axis=0, how="all")
     df.columns = [str(c).strip() for c in df.columns]
     if df.empty or len(df.columns) == 0:
         raise ValueError("La hoja seleccionada no contiene datos")
-    if not df.columns.is_unique:
-        raise ValueError("La hoja contiene nombres de columnas duplicados")
+    if not df.columns.is_unique or any(not col for col in df.columns):
+        raise ValueError("La hoja tiene nombres de columnas vacíos o duplicados")
+    if len(df) > MAX_ROWS or len(df.columns) > MAX_COLUMNS:
+        raise ValueError(f"Se admiten hasta {MAX_ROWS} filas y {MAX_COLUMNS} columnas")
     return df
+
+
+def _read_csv(file_bytes: bytes) -> pd.DataFrame:
+    try:
+        contents = file_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        contents = file_bytes.decode("cp1252")
+    if "\\x00" in contents:
+        raise ValueError("El CSV contiene bytes no válidos")
+    try:
+        delimiter = csv.Sniffer().sniff(contents[:8192], delimiters=",;\\t|").delimiter
+    except csv.Error:
+        delimiter = ","
+    try:
+        return _normalize_frame(pd.read_csv(io.StringIO(contents), sep=delimiter))
+    except (pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
+        raise ValueError("El CSV no contiene una tabla válida") from exc
+
+
+def load_dataframe(
+    file_bytes: bytes, filename: str, sheet_name: str | None = None
+) -> tuple[pd.DataFrame, list[str], str]:
+    if filename.lower().endswith(".csv"):
+        if sheet_name not in (None, CSV_SHEET):
+            raise ValueError("Los archivos CSV solo contienen una tabla")
+        return _read_csv(file_bytes), [CSV_SHEET], CSV_SHEET
+
+    sheets = list_sheets(file_bytes)
+    if not sheets:
+        raise ValueError("El libro no contiene hojas")
+    if sheet_name is not None and sheet_name not in sheets:
+        raise ValueError("La hoja solicitada no existe")
+    selected = sheet_name if sheet_name is not None else sheets[0]
+    return _normalize_frame(
+        pd.read_excel(io.BytesIO(file_bytes), sheet_name=selected)
+    ), sheets, selected
 
 
 def _is_id_like(col_name: str, series: pd.Series, n_rows: int) -> bool:
@@ -117,12 +158,11 @@ def _time_series_charts(
         return charts
 
     date_col = datetime_cols[0]
-    span_days = (df[date_col].max() - df[date_col].min()).days if len(df) > 1 else 0
-    freq = "D" if span_days <= 90 else ("W" if span_days <= 730 else "MS")
-
     grouped = df.dropna(subset=[date_col]).set_index(date_col).sort_index()
     if grouped.empty:
         return charts
+    span_days = (grouped.index.max() - grouped.index.min()).days
+    freq = "D" if span_days <= 90 else ("W" if span_days <= 730 else "MS")
     metrics = numeric_cols[:3]
     agg = grouped[metrics].resample(freq).sum().reset_index()
     agg[date_col] = agg[date_col].dt.strftime("%Y-%m-%d")
@@ -179,15 +219,10 @@ def _categorical_charts(
     return charts
 
 
-def build_dashboard(file_bytes: bytes, sheet_name: str | None = None) -> dict[str, Any]:
-    sheets = list_sheets(file_bytes)
-    if not sheets:
-        raise ValueError("El libro no contiene hojas")
-    if sheet_name is not None and sheet_name not in sheets:
-        raise ValueError("La hoja solicitada no existe")
-    selected_sheet = sheet_name if sheet_name is not None else sheets[0]
-
-    df = _read_sheet(file_bytes, selected_sheet)
+def build_dashboard(
+    file_bytes: bytes, sheet_name: str | None = None, filename: str = "datos.xlsx"
+) -> dict[str, Any]:
+    df, sheets, selected_sheet = load_dataframe(file_bytes, filename, sheet_name)
     columns = _classify_columns(df)
 
     charts = [
