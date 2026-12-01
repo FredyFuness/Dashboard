@@ -223,12 +223,12 @@ def test_rejects_invalid_export_format():
 def test_excel_export_escapes_formula_injection():
     from openpyxl import load_workbook
     response = upload_export(
-        excel_bytes({"Producto": ["=SUM(A1:A2)", "@danger"], "Ventas": [2, 3]}),
+        excel_bytes({"Producto": ["+SUM(A1:A2)", "@danger"], "Ventas": [2, 3]}),
         "xlsx",
     )
     assert response.status_code == 200
     book = load_workbook(io.BytesIO(response.content), read_only=True)
-    assert book["Vista previa"]["A2"].value.startswith("'=")
+    assert book["Vista previa"]["A2"].value.startswith("'+")
     assert book["Vista previa"]["A3"].value.startswith("'@")
 
 
