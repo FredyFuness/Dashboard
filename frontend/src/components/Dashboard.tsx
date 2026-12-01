@@ -12,6 +12,9 @@ interface Props {
   onPaletteChange: (index: number) => void
   onSheetChange: (sheet: string) => void
   onReset: () => void
+  loading: boolean
+  exporting: 'xlsx' | 'pdf' | null
+  onExport: (format: 'xlsx' | 'pdf') => void
 }
 
 export default function Dashboard({
@@ -22,6 +25,9 @@ export default function Dashboard({
   onPaletteChange,
   onSheetChange,
   onReset,
+  loading,
+  exporting,
+  onExport,
 }: Props) {
   const colors = PALETTES[paletteIndex].colors
 
@@ -39,9 +45,9 @@ export default function Dashboard({
             {data.rowCount} filas · Hoja: {data.selectedSheet}
           </p>
         </div>
-        <div className="dashboard-actions">
+        <div className="dashboard-actions no-print">
           {data.sheets.length > 1 && (
-            <select value={data.selectedSheet} onChange={(e) => onSheetChange(e.target.value)}>
+            <select aria-label="Hoja del Excel" value={data.selectedSheet} disabled={loading} onChange={(e) => onSheetChange(e.target.value)}>
               {data.sheets.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -55,7 +61,19 @@ export default function Dashboard({
         </div>
       </div>
 
-      <div className="design-panel">
+      <div className="export-actions no-print">
+        <button disabled={loading || exporting !== null} onClick={() => onExport('xlsx')}>
+          {exporting === 'xlsx' ? 'Preparando Excel…' : 'Descargar reporte Excel'}
+        </button>
+        <button disabled={loading || exporting !== null} onClick={() => onExport('pdf')}>
+          {exporting === 'pdf' ? 'Preparando PDF…' : 'Descargar reporte PDF'}
+        </button>
+        <button onClick={() => window.print()} disabled={loading} className="secondary">
+          Imprimir dashboard con gráficos
+        </button>
+      </div>
+
+      <div className="design-panel no-print">
         <span className="design-label">Paleta de colores:</span>
         <div className="palette-options">
           {PALETTES.map((palette, i) => (
