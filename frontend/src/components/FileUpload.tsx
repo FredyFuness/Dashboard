@@ -5,7 +5,7 @@ interface Props {
   disabled?: boolean
 }
 
-const ACCEPTED = '.xlsx,.xlsm'
+const ACCEPTED = '.xlsx,.xlsm,.csv'
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 
 export default function FileUpload({ onFileSelected, disabled }: Props) {
@@ -17,8 +17,8 @@ export default function FileUpload({ onFileSelected, disabled }: Props) {
     const file = files?.[0]
     if (!file || disabled) return
 
-    if (!/\.(xlsx|xlsm)$/i.test(file.name)) {
-      setLocalError('Seleccioná un archivo Excel .xlsx o .xlsm.')
+    if (!/\.(xlsx|xlsm|csv)$/i.test(file.name)) {
+      setLocalError('Seleccioná un archivo Excel (.xlsx, .xlsm) o CSV (.csv).')
       return
     }
     if (file.size > MAX_FILE_BYTES) {
@@ -34,7 +34,7 @@ export default function FileUpload({ onFileSelected, disabled }: Props) {
     <div
       role="button"
       tabIndex={disabled ? -1 : 0}
-      aria-label="Seleccionar archivo Excel"
+      aria-label="Seleccionar archivo Excel o CSV"
       aria-disabled={disabled}
       className={`upload-zone${isDragging ? ' dragging' : ''}${disabled ? ' disabled' : ''}`}
       onClick={() => !disabled && inputRef.current?.click()}
@@ -66,8 +66,8 @@ export default function FileUpload({ onFileSelected, disabled }: Props) {
           e.target.value = ''
         }}
       />
-      <p className="upload-title">Arrastrá tu archivo Excel aquí</p>
-      <p className="upload-subtitle">o hacé clic para elegirlo (.xlsx, .xlsm, hasta 10 MiB)</p>
+      <p className="upload-title">Arrastrá un archivo Excel o CSV aquí</p>
+      <p className="upload-subtitle">o hacé clic para elegirlo (.xlsx, .xlsm o .csv, hasta 10 MiB)</p>
       {localError && <p className="status error" role="alert">{localError}</p>}
     </div>
   )
