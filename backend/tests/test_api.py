@@ -46,7 +46,7 @@ def test_valid_excel_generates_dashboard():
 
 
 def test_rejects_unsupported_extension():
-    response = upload(b"some,data", "datos.csv")
+    response = upload(b"some,data", "datos.txt")
     assert response.status_code == 400
 
 
@@ -163,3 +163,113 @@ def test_unexpected_error_does_not_leak_in_http_response(monkeypatch):
     response = upload(excel_bytes())
     assert response.status_code == 422
     assert "secret internal detail" not in response.text
+
+
+def test_imports_comma_delimited_csv():
+    csv_data = b"Fecha,Ventas,Marca\n2026-01-01,12,A\n2026-01-02,15,B\n"
+    response = upload(csv_data, name="ventas.csv")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["sheets"] == ["Datos CSV"]
+    assert result["selectedSheet"] == "Datos CSV"
+    assert result["rowCount"] == 2
+    assert result["kpis"][0]["sum"] == 27
+
+
+def test_imports_semicolon_and_bom_csv():
+    csv_data = "\ufeffMarca;Ventas\nCafé;5\nTé;9\n".encode("utf-8")
+    response = upload(csv_data, name="productos.csv")
+    assert response.status_code == 200
+    assert response.json()["kpis"][0]["sum"] == 14
+
+
+def test_rejects_nonexistent_csv_sheet():
+    response = upload(b"Marca,Ventas\nA,1\nB,2\n", name="a.csv", sheet_name="Sheet1")
+    assert response.status_code == 400
+
+
+def test_rejects_empty_csv():
+    response = upload(b"\n\n", name="vacio.csv")
+    assert response.status_code == 400
+
+
+def test_rejects_csv_containing_null_bytes():
+    response = upload(b"abc,def\n1,\\x002\n", name="mal.csv")
+    assert response.status_code == 400
+
+
+def test_export_xlsx_contains_report_tabs():
+    from openpyxl import load_workbook
+    response = upload_export(excel_bytes(), "xlsx")
+    assert response.status_code == 200
+    book = load_workbook(io.BytesIO(response.content), read_only=True)
+    assert book.sheetnames == ["Indicadores", "Observaciones", "Vista previa"]
+    assert book["Indicadores"]["B2"].value == 60
+
+
+def test_export_pdf_is_downloadable():
+    response = upload_export(excel_bytes(), "pdf")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
+    assert len(response.content) > 500
+
+
+def test_rejects_invalid_export_format():
+    response = upload_export(excel_bytes(), "zip")
+    assert response.status_code == 400
+
+
+def test_excel_export_escapes_formula_injection():
+    from openpyxl import load_workbook
+    response = upload_export(
+        excel_bytes({"Producto": ["=SUM(A1:A2)", "@danger"], "Ventas": [2, 3]}),
+        "xlsx",
+    )
+    assert response.status_code == 200
+    book = load_workbook(io.BytesIO(response.content), read_only=True)
+    assert book["Vista previa"]["A2"].value.startswith("'=")
+    assert book["Vista previa"]["A3"].value.startswith("'@")
+
+
+def test_header_upload_limit_rejects_request_before_parse():
+    response = client.post(
+        "/api/analyze",
+        content=b"not an excel",
+        headers={
+            "Content-Type": "application/octet-stream",
+            "Content-Length": str(MAX_UPLOAD_BYTES * 2),
+        },
+    )
+    assert response.status_code == 413
+
+
+def upload_export(content, report_format, name="datos.xlsx", **data):
+    return client.post(
+        "/api/export",
+        files={"file": (name, content, "application/octet-stream")},
+        data={"report_format": report_format, **data},
+    )
+
+
+def test_report_rejects_csv_formula_injection():
+    from openpyxl import load_workbook
+    response = upload_export(
+        b"Nombre,Unidades\n=1+1,4\nB,5\n",
+        "xlsx",
+        name="productos.csv",
+    )
+    assert response.status_code == 200
+    book = load_workbook(io.BytesIO(response.content), read_only=True)
+    assert book["Vista previa"]["A2"].value.startswith("'=")
+
+
+def test_repo_excel_examples_can_be_analyzed():
+    from pathlib import Path
+    from analyzer import build_dashboard
+    root = Path(__file__).resolve().parents[2]
+    for name in ("test_data.xlsx", "test_data2.xlsx"):
+        contents = (root / name).read_bytes()
+        dashboard = build_dashboard(contents, filename=name)
+        assert dashboard["rowCount"] > 0
+        assert dashboard["preview"]["rows"]
