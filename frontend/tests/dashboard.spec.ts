@@ -7,7 +7,7 @@ test('CSV upload, real API analysis, Excel and PDF download', async ({ page }) =
     name: 'ventas.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(
-      'Fecha,Ventas,Marca\\n2026-01-01,10,A\\n2026-01-02,20,B\\n2026-01-03,30,A\\n',
+      'Fecha,Ventas,Marca\n2026-01-01,10,A\n2026-01-02,20,B\n2026-01-03,30,A\n',
       'utf-8',
     ),
   })
