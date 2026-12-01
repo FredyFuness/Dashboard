@@ -45,7 +45,7 @@ jobs:
           cat /tmp/dashboard-api.log
           exit 1
       - name: Install Playwright test runner
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+        run: npm install --no-save --package-lock=false @playwright/test@1.65.0
       - name: Install browser
         run: npx playwright install --with-deps chromium
       - name: Run browser tests against real API
