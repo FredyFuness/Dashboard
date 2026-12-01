@@ -287,3 +287,43 @@ th {
   top: 0;
   background: var(--surface);
 }
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.export-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 640px) {
+  .chart-grid { grid-template-columns: minmax(0, 1fr); }
+  .app { padding: 20px 12px 40px; }
+  .dashboard-actions { flex-wrap: wrap; }
+  .export-actions button { width: 100%; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: white !important; color: black !important; }
+  .app { max-width: none; padding: 0; }
+  .app-header, .no-print, button { display: none !important; }
+  .dashboard-header { margin: 0 0 12px; }
+  .title-input { color: black; border: 0; padding: 0; }
+  .chart-grid { display: block; }
+  .chart-card, .kpi-card, .insight-card {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #bbb !important;
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+  .muted, .insight-description, .kpi-details { color: #333 !important; }
+  .table-wrapper { max-height: none; overflow: visible; }
+  .table-section { break-before: page; }
+  th { position: static; }
+}
