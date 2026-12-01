@@ -25,3 +25,38 @@ jobs:
         run: npm run lint
       - name: Check TypeScript and build
         run: npm run build
+      - name: Set up Python for browser integration tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install API dependencies
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+      - name: Start real API for end-to-end checks
+        working-directory: backend
+        run: |
+          nohup python -m uvicorn main:app --host 127.0.0.1 --port 8000 > /tmp/dashboard-api.log 2>&1 &
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/api/health; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dashboard-api.log
+          exit 1
+      - name: Install Playwright test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests against real API
+        run: npx playwright test
+        env:
+          CI: "true"
+          VITE_API_BASE: http://localhost:8000
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-playwright-traces
+          path: frontend/test-results/
+          if-no-files-found: ignore
