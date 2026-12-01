@@ -63,10 +63,10 @@ def _read_csv(file_bytes: bytes) -> pd.DataFrame:
         contents = file_bytes.decode("utf-8-sig")
     except UnicodeDecodeError:
         contents = file_bytes.decode("cp1252")
-    if "\\x00" in contents:
+    if "\x00" in contents:
         raise ValueError("El CSV contiene bytes no válidos")
     try:
-        delimiter = csv.Sniffer().sniff(contents[:8192], delimiters=",;\\t|").delimiter
+        delimiter = csv.Sniffer().sniff(contents[:8192], delimiters=",;\t|").delimiter
     except csv.Error:
         delimiter = ","
     try:
