@@ -1,71 +1,98 @@
-# Dashboard automático desde Excel
+# Dashboard automático desde Excel y CSV
 
-Aplicación web que convierte una hoja de cálculo en un panel de indicadores y gráficos. Su objetivo es facilitar la exploración inicial de datos sin construir cada visualización manualmente.
+Aplicación web para convertir archivos de datos en indicadores, gráficos y observaciones estadísticas. Basada en **React + TypeScript + Vite + Recharts** y una API **Python + FastAPI + pandas**.
 
-## Funciones implementadas
-- Carga de archivos Excel y selección de hoja.
-- Detección de columnas numéricas, fechas y categorías.
-- Indicadores de suma, promedio, mínimo, máximo y cantidad.
-- Gráficos de evolución temporal y distribución por categorías.
-- Vista previa de hasta 50 filas.
-- Observaciones sobre tendencias, valores atípicos y datos incompletos.
+## Funciones
 
-Las observaciones se generan mediante reglas estadísticas en Python; no requieren un modelo de IA generativa. La API admite archivos `.xlsx` y `.xlsm`, con un límite de 10 MiB por archivo y validación básica de estructura OOXML. También limita la expansión del ZIP a 80 MiB y el número de entradas a 1000. `.xls` y CSV todavía no están implementados.
+- Importar **Excel (.xlsx/.xlsm)** y **CSV (.csv)** de hasta **10 MiB**.
+- Seleccionar hojas para Excel (un CSV se trata como una sola tabla).
+- Detección heurística de columnas numéricas, fechas y categorías.
+- KPIs de suma, promedio, mínimo, máximo y recuento.
+- Gráficos de líneas, barras y pastel, hasta seis por dashboard.
+- Observaciones estadísticas: datos faltantes, cambios de promedio por registro, concentración de categorías y posibles valores atípicos (IQR).
+- Vista previa de hasta **50 filas**.
+- Descargar reportes **PDF y Excel (.xlsx)** con indicadores y observaciones.
+- Imprimir el dashboard desde el navegador, incluidos sus gráficos (podés elegir “Guardar como PDF”).
+- Estilos básicos para móviles e impresión.
 
-## Tecnologías y organización
-- `frontend/`: React, TypeScript, Vite, Recharts y Axios.
-- `backend/`: FastAPI, pandas, NumPy y openpyxl.
-- `backend/analyzer.py`: clasificación de columnas, indicadores y gráficos.
-- `backend/insights.py`: interpretación basada en reglas.
-- `test_data.xlsx` y `test_data2.xlsx`: archivos para explorar la aplicación.
-- `render.yaml` y `.github/workflows/`: configuración de despliegue.
+**Importante:** las observaciones no provienen de un modelo de IA generativa y **no** constituyen predicciones ni recomendaciones financieras automáticas. No todos los campos numéricos tienen una suma interpretable: validá los tipos de datos y el sentido de los indicadores antes de tomar decisiones.
 
-## Ejecución local
-Requiere Python y Node.js compatibles con las dependencias declaradas.
+## Seguridad y límites
 
-En una terminal, desde la raíz:
+- La API admite únicamente .xlsx, .xlsm y .csv.
+- Un middleware ASGI rechaza cuerpos de petición que superan **10 MiB + 64 KiB de encabezados multipart**, incluso sin `Content-Length`. También se limita la lectura del archivo individual a 10 MiB.
+- Para Excel, además se valida la estructura OOXML y se rechazan archivos ZIP con más de 1000 entradas o más de 80 MiB declarados al descomprimir.
+- Los encabezados duplicados, hojas vacías y selección de hojas inexistentes generan errores de validación.
+- Se neutralizan textos que parezcan fórmulas en los reportes Excel exportados.
+- No se persisten archivos ni reportes en el servidor.
+- La exportación de Excel contiene **indicadores, observaciones y la vista previa de 50 filas**; no incluye todos los registros de archivos grandes.
+- Para producción, implementar también límites y protección ante cargas concurrentes en el proxy/ingress, observabilidad y restricciones de recursos. El límite de expansión ZIP es defensivo, no constituye una garantía completa ante archivos maliciosos.
+
+## Ejecutar localmente
+
+Recomendado Python 3.12 y Node.js 24.
+
+Backend:
+
 ```bash
 cd backend
 python -m venv .venv
-# Activar .venv: source .venv/bin/activate (Linux/macOS)
-# En PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload --port 8000
 ```
 
-En otra terminal:
+Frontend (otra terminal):
+
 ```bash
 cd frontend
 npm ci
 npm run dev
 ```
-Abre la dirección que muestre Vite, normalmente `http://localhost:5173`. La API utiliza `http://localhost:8000` por defecto; para cambiarla, configura `VITE_API_BASE` en el frontend.
 
-## Comprobación manual
-1. Comprueba `GET /api/health`.
-2. Carga uno de los Excel incluidos y revisa indicadores, gráficos y vista previa.
-3. Cambia de hoja si el archivo contiene varias.
-4. Comprueba los mensajes al subir un archivo vacío o de una extensión no admitida.
+Abrí `http://localhost:5173/Dashboard/`. La URL de la API es `http://localhost:8000` salvo que configures `VITE_API_BASE`.
 
-## Alcance
-Prototipo con frontend y backend implementados. Las inferencias dependen de la estructura de los datos y requieren revisión humana. La configuración de publicación del frontend no sustituye la ejecución de la API. Las instrucciones anteriores describen la configuración del código; no constituyen una certificación de despliegue o pruebas en producción.
+## Pruebas y verificación
 
-## Pruebas automatizadas
-Desde la carpeta `backend/`:
+Backend:
 
 ```bash
+cd backend
 python -m pip install -r requirements-test.txt
 python -m pytest -q
 ```
 
-El workflow `.github/workflows/backend-tests.yml` ejecuta las pruebas al subir cambios a las ramas `fix/**` y al crear pull requests hacia `main`. También hay comprobaciones del frontend en `.github/workflows/frontend-checks.yml`.
-
-Desde la carpeta `frontend/`:
+Frontend:
 
 ```bash
+cd frontend
 npm ci
 npm run lint
 npm run build
 ```
 
-**Nota de seguridad:** el límite de lectura se aplica dentro de FastAPI, después del análisis del formulario multipart. Si se publica con tráfico no confiable, configurar también un límite de tamaño de petición en el proxy/plataforma de entrada; los límites del archivo ZIP son una medida de defensa adicional, no un aislamiento completo del procesamiento de documentos.
+Pruebas E2E reales con Chromium y la API encendida, desde `frontend/`:
+
+```bash
+npm install --no-save --package-lock=false @playwright/test@1.65.0
+npx playwright install chromium
+npx playwright test
+```
+
+Los workflows de `.github/workflows/backend-tests.yml` y `.github/workflows/frontend-checks.yml` realizan estas comprobaciones en cada pull request. Los E2E incluyen cargas de CSV/Excel, renderizado y descargas PDF/Excel contra una API FastAPI real.
+
+## Deploy
+
+- Frontend: **GitHub Pages** en `/Dashboard/`, vía `.github/workflows/deploy-pages.yml`.
+- Backend: servicio **Render** definido por `render.yaml` (requiere que el servicio esté conectado a este repositorio y desplegado).
+- La API expone `GET /api/health` para verificar disponibilidad.
+- **No** se garantiza que Render esté online por el solo hecho de que el frontend compile. El entorno de producción debe comprobarse aparte.
+
+## Limitaciones actuales
+
+- CSV admite separadores habituales (coma, punto y coma, tabulador y barra vertical) y codificación UTF-8 o Windows-1252.
+- Se permite un máximo de 100 000 filas y 200 columnas por tabla, aparte de los límites de carga.
+- No admite `.xls` antiguos ni datos procedentes directamente de Google Sheets.
+- Los resúmenes de tendencias requieren suficientes fechas diferentes y usan comparaciones descriptivas, no inferencia causal.
+- Los reportes PDF descargados son un resumen textual; para exportar los gráficos visualmente, utilizá el botón **Imprimir dashboard con gráficos** y elegí Guardar como PDF.
