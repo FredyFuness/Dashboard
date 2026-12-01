@@ -53,6 +53,13 @@ jobs:
         env:
           CI: "true"
           VITE_API_BASE: http://localhost:8000
+      - name: Check published Render API health (informational)
+        continue-on-error: true
+        run: |
+          curl --fail --show-error --silent --location --max-time 50 \
+            "https://dashboard-backend-z1nv.onrender.com/api/health" \
+            | tee /tmp/dashboard-public-health.json
+          grep -q '"status":"ok"' /tmp/dashboard-public-health.json
       - name: Upload browser traces on failure
         if: failure()
         uses: actions/upload-artifact@v4
