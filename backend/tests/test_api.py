@@ -194,7 +194,7 @@ def test_rejects_empty_csv():
 
 
 def test_rejects_csv_containing_null_bytes():
-    response = upload(b"abc,def\n1,\\x002\n", name="mal.csv")
+    response = upload(b"abc,def\n1,\x002\n", name="mal.csv")
     assert response.status_code == 400
 
 
