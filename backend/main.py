@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, Response
 
 from analyzer import build_dashboard
 from exporter import export_pdf, export_xlsx
+from security import ALLOWED_ORIGINS, ApiRequestGuardMiddleware, SecurityHeadersMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -75,14 +76,25 @@ class UploadSizeMiddleware:
             )(scope, receive, send)
 
 
-app = FastAPI(title="Dashboard de Datos API")
+app = FastAPI(
+    title="Dashboard de Datos API",
+    # The service is public; anonymous clients do not need interactive docs.
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 app.add_middleware(UploadSizeMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://fredyfuness.github.io"],
+    allow_origins=sorted(ALLOWED_ORIGINS),
+    allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "Accept"],
 )
+# Last middleware is outermost. Responses from the guard and size limiter
+# also receive the security headers.
+app.add_middleware(ApiRequestGuardMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 def validate_excel_archive(file_bytes: bytes) -> None:
