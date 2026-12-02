@@ -56,7 +56,7 @@ test('upload extension errors are shown before hitting API', async ({ page }) =>
 test('redesigned landing has sticky navigation, bento sections and scroll image sequence', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.site-navbar')).toHaveCSS('position', 'sticky')
-  await expect(page.getByRole('heading', { name: /Tus datos/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /Tus datos/i })).toBeVisible()
   await expect(page.locator('.features-bento .bento-card')).toHaveCount(4)
   await expect(page.locator('.applications-masonry .application-card')).toHaveCount(4)
 
