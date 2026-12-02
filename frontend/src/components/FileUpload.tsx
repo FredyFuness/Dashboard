@@ -66,8 +66,15 @@ export default function FileUpload({ onFileSelected, disabled }: Props) {
           e.target.value = ''
         }}
       />
+      <span className="upload-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 23V6M9 13l7-7 7 7" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M5 22v4c0 1 .8 2 2 2h18c1.2 0 2-1 2-2v-4" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"/>
+        </svg>
+      </span>
       <p className="upload-title">Arrastrá un archivo Excel o CSV aquí</p>
-      <p className="upload-subtitle">o hacé clic para elegirlo (.xlsx, .xlsm o .csv, hasta 10 MiB)</p>
+      <p className="upload-subtitle">Excel .xlsx / .xlsm · CSV .csv · Máximo 10 MiB</p>
+      <span className="upload-choose">Seleccionar archivo <span aria-hidden="true">↗</span></span>
       {localError && <p className="status error" role="alert">{localError}</p>}
     </div>
   )
