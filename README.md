@@ -17,6 +17,14 @@ Aplicación web para convertir archivos de datos en indicadores, gráficos y obs
 
 **Importante:** las observaciones no provienen de un modelo de IA generativa y **no** constituyen predicciones ni recomendaciones financieras automáticas. No todos los campos numéricos tienen una suma interpretable: validá los tipos de datos y el sentido de los indicadores antes de tomar decisiones.
 
+## Experiencia visual renovada
+
+La interfaz incorpora una portada **hero full-bleed**, un área de importación **split-screen**, una cuadrícula **bento** para capacidades e indicadores, una disposición **masonry** para gráficos y aplicaciones y una navegación **sticky** que cambia según se haya cargado un archivo.
+
+La sección «Cómo funciona» incluye **6 fotogramas SVG** originales en `frontend/public/sequence/`, actualizados conforme el usuario desplaza la página. Las tarjetas usan **scroll reveal** mediante IntersectionObserver. Ambas experiencias respetan `prefers-reduced-motion`; no requieren bibliotecas adicionales. El diseño admite pantallas móviles, navegación por teclado y estilos de impresión.
+
+Después de subir un archivo, se mantiene la API de análisis, la selección de hojas, los KPI, las observaciones estadísticas y las descargas PDF/Excel. Las advertencias duplicadas de columnas sin encabezado (`Unnamed:`) se consolidan en un único aviso, sin modificar los datos originales.
+
 ## Seguridad y límites
 
 - La API admite únicamente .xlsx, .xlsm y .csv.
