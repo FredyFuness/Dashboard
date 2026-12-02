@@ -36,6 +36,7 @@ El modo local:
 - Genera PDF y Excel (.xlsx) en el mismo dispositivo. Ambos contienen resúmenes y observaciones; la vista previa del Excel se limita a 50 filas.
 - Acepta hasta 10 MiB por archivo y limita el tamaño descomprimido de entradas ZIP (80 MiB totales).
 - Puede diferir del análisis Python para libros complejos, formatos y estilos de fechas poco habituales, CSVs ambiguos o cálculos de fecha/agrupaciones. Los libros con fórmulas se analizan usando únicamente sus valores almacenados.
+- Limita el modo local a **25 000 filas** por hoja (además del límite de 10 MiB y 200 columnas). Para datos más grandes, se puede elegir expresamente el modo servidor.
 - No sube los archivos al servidor; el sitio web sigue descargando el código desde GitHub Pages.
 
 Los usuarios tienen acceso a los [Términos de uso](frontend/public/terminos.html) y a la [Política de privacidad y cookies](frontend/public/privacidad.html). Los términos son un borrador informativo para una herramienta gratuita y necesitan revisión legal y un canal privado de contacto antes de uso comercial regulado.
