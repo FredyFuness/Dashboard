@@ -408,3 +408,17 @@ button:not(:disabled):hover, .button-primary:hover, .nav-cta:hover { transform: 
   .sequence-section { height: auto !important; }
   .sequence-sticky { position: relative !important; }
 }
+
+/* Security and privacy disclosure next to the real upload interaction. */
+.upload-privacy-note {
+  margin: 16px 6px 4px;
+  color: #abb8d5;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.upload-privacy-note a {
+  color: #c3baff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-inner a:hover { color: #fff; }

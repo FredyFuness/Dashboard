@@ -5,6 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080d1b" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- GitHub Pages cannot set custom response headers. A CSP meta tag provides
+         partial defense; frame-ancestors and HSTS require an HTTP-header-capable host. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://dashboard-backend-z1nv.onrender.com http://localhost:8000 ws://localhost:5173 ws://127.0.0.1:5173; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
     <meta name="description" content="Transformá archivos Excel y CSV en indicadores, gráficos y reportes. Análisis de datos visual y sin registro." />
     <title>Dashboard — Tus datos, otra perspectiva</title>
   </head>

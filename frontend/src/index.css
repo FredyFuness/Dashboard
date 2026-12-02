@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
+/* Local font stacks: no Google Fonts requests or third-party font tracking. */
 :root {
   --bg: #080d1b;
   --surface: #11192d;
