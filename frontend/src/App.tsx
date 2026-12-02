@@ -107,7 +107,8 @@ function App() {
       <footer className="site-footer no-print">
         <div className="page-container footer-inner">
           <span>© {new Date().getFullYear()} DASHBOARD · Hecho para explorar datos</span>
-          <span>No se almacenan tus archivos en el servidor.</span>
+          <span>Los archivos se procesan temporalmente; no guardamos copias permanentes.</span>
+          <a href={`${import.meta.env.BASE_URL}privacidad.html`}>Privacidad y cookies</a>
           <a href="#inicio">Volver arriba ↑</a>
         </div>
       </footer>
