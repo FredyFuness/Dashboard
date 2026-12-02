@@ -9,15 +9,33 @@ MAX_INSIGHTS = 8
 
 def _missing_data_insights(df: pd.DataFrame) -> list[dict[str, Any]]:
     insights = []
+    unnamed = []
     for col in df.columns:
         null_pct = df[col].isna().mean()
-        if null_pct >= 0.15:
-            insights.append({
-                "severity": "warning",
-                "title": f'Datos incompletos en "{col}"',
-                "description": f'El {null_pct * 100:.0f}% de "{col}" no tiene datos.',
-                "suggestion": "Comprobá si los valores faltantes son esperados antes de interpretar los indicadores.",
-            })
+        if null_pct < 0.15:
+            continue
+        if str(col).lower().startswith("unnamed:"):
+            unnamed.append((col, null_pct))
+            continue
+        insights.append({
+            "severity": "warning",
+            "title": f'Datos incompletos en "{col}"',
+            "description": f'El {null_pct * 100:.0f}% de "{col}" no tiene datos.',
+            "suggestion": "Comprobá si los valores faltantes son esperados antes de interpretar los indicadores.",
+        })
+    if unnamed:
+        insights.append({
+            "severity": "warning",
+            "title": "Columnas sin encabezado con datos faltantes",
+            "description": (
+                f"Se detectaron {len(unnamed)} columnas sin nombre con al menos "
+                "un 15% de valores faltantes."
+            ),
+            "suggestion": (
+                "Revisá los encabezados, celdas combinadas o filas de título de tu hoja. "
+                "Estas columnas se conservan en los datos originales."
+            ),
+        })
     return insights
 
 
