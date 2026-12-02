@@ -3,6 +3,8 @@ import ScrollSequence from './ScrollSequence'
 
 interface Props {
   onFileSelected: (file: File) => void
+  processingMode: 'local' | 'server'
+  onModeChange: (mode: 'local' | 'server') => void
   loading: boolean
   error: string | null
 }
@@ -13,7 +15,7 @@ const featureCards = [
   { symbol: '↥', number: '03', title: 'Reportes listos', text: 'Descargá el resumen en Excel o PDF. También podés imprimir los gráficos.', className: 'feature-export' },
 ]
 
-export default function Landing({ onFileSelected, loading, error }: Props) {
+export default function Landing({ onFileSelected, processingMode, onModeChange, loading, error }: Props) {
   return (
     <>
       <section className="landing-hero" id="inicio">
@@ -58,8 +60,32 @@ export default function Landing({ onFileSelected, loading, error }: Props) {
         </div>
         <div className="upload-panel" data-reveal>
           <div className="panel-top"><span className="panel-indicator" /><span>NUEVO ANÁLISIS</span><span className="panel-state">LISTO PARA EMPEZAR</span></div>
+          <fieldset className="processing-mode">
+            <legend>¿Dónde querés procesar tu archivo?</legend>
+            <div className="mode-selector">
+              <label className={`mode-option${processingMode === 'local' ? ' selected' : ''}`}>
+                <input type="radio" name="processing-mode" value="local"
+                  checked={processingMode === 'local'} disabled={loading}
+                  onChange={() => onModeChange('local')} />
+                <span><b>En mi navegador</b><small>Más privacidad · Recomendado</small></span>
+              </label>
+              <label className={`mode-option${processingMode === 'server' ? ' selected' : ''}`}>
+                <input type="radio" name="processing-mode" value="server"
+                  checked={processingMode === 'server'} disabled={loading}
+                  onChange={() => onModeChange('server')} />
+                <span><b>En el servidor</b><small>Procesamiento con Python / Render</small></span>
+              </label>
+            </div>
+          </fieldset>
           <FileUpload onFileSelected={onFileSelected} disabled={loading} />
-          <p className="upload-privacy-note">🔒 Tu archivo se enviará por HTTPS a nuestro servidor para procesarlo temporalmente. No se guarda una copia permanente. No subás datos sensibles ni confidenciales sin autorización. <a href={`${import.meta.env.BASE_URL}privacidad.html`}>Ver privacidad y cookies</a>.</p>
+          <p className="upload-privacy-note" role="status">
+            {processingMode === 'local'
+              ? '🔒 Modo local: tu archivo se analiza en este dispositivo y NO se envía a Render. Los reportes se generan aquí. Algunas funciones de Excel avanzadas podrían no interpretarse.'
+              : '☁️ Modo servidor: al seleccionar un archivo, sus datos se enviarán por HTTPS a Render para analizarlos temporalmente. No se guarda una copia permanente en la aplicación.'}
+            {' '}No subás datos de terceros sin autorización. Consultá los{' '}
+            <a href={`${import.meta.env.BASE_URL}terminos.html`}>términos de uso</a> y la{' '}
+            <a href={`${import.meta.env.BASE_URL}privacidad.html`}>política de privacidad</a>.
+          </p>
           {loading && <p className="status" role="status">Analizando archivo…</p>}
           {error && <p className="status error" role="alert">{error}</p>}
           <div className="upload-panel-footer"><span>✓ .xlsx</span><span>✓ .xlsm</span><span>✓ .csv</span><span>Máx. 10 MiB</span></div>
