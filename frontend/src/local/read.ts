@@ -8,7 +8,7 @@ export interface DataTable {
   selectedSheet: string
 }
 const LIMIT_BYTES = 10 * 1024 * 1024
-const MAX_ROWS = 100_000
+const MAX_ROWS = 25_000
 const MAX_COLUMNS = 200
 const MAX_XML = 25 * 1024 * 1024
 const XLSX_MIME = /\.(xlsx|xlsm)$/i
@@ -97,7 +97,7 @@ function normalizeTable(headers: Cell[], data: Cell[][], sheets: string[], selec
   if (new Set(cols).size !== cols.length) throw Error('La hoja contiene encabezados duplicados.')
 
   let rows = data.filter(row => row.some(cell => cell !== null && String(cell).trim() !== ''))
-  if (rows.length > MAX_ROWS) throw Error('Máximo 100 000 filas en el modo local.')
+  if (rows.length > MAX_ROWS) throw Error('Máximo 25 000 filas en el modo local.')
   const kept = cols.map((_, i) => i).filter(i => rows.some(row => {
     const cell = row[i]
     return cell !== null && cell !== undefined && String(cell).trim() !== ''
@@ -253,7 +253,7 @@ async function loadExcel(file: File, requestedSheet?: string): Promise<DataTable
     if (cells.some(value => value !== null && value !== undefined && value !== '')) data.push(cells)
   }
   if (data.length < 2) throw Error('La hoja Excel no contiene filas de datos.')
-  const width = Math.max(data[0].length, ...data.slice(1).map(row => row.length))
+  const width = data.reduce((max, row) => Math.max(max, row.length), 0)
   if (width > MAX_COLUMNS) throw Error('Se admiten como máximo 200 columnas.')
   return normalizeTable(
     Array.from({ length: width }, (_, index) => data[0][index] ?? null),
