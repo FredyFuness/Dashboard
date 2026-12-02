@@ -39,10 +39,12 @@ export default function Dashboard({
           <div className="workspace-heading">
             <div className="workspace-title-wrap">
               <label htmlFor="workspace-title" className="title-caption">NOMBRE DEL DASHBOARD <span>· Editable</span></label>
-              <input
+              <textarea
                 id="workspace-title"
                 className="title-input"
+                rows={1}
                 value={title}
+                title={title}
                 onChange={(event) => onTitleChange(event.target.value)}
                 aria-label="Nombre del dashboard"
               />
