@@ -25,9 +25,19 @@ La sección «Cómo funciona» incluye **6 fotogramas SVG** originales en `front
 
 Después de subir un archivo, se mantiene la API de análisis, la selección de hojas, los KPI, las observaciones estadísticas y las descargas PDF/Excel. Las advertencias duplicadas de columnas sin encabezado (`Unnamed:`) se consolidan en un único aviso, sin modificar los datos originales.
 
+## Privacidad y cookies
+
+El frontend no instala cookies propias ni incorpora servicios de analítica o publicidad. Por tanto, **no se muestra un banner de consentimiento para cookies inexistentes**. Se ofrece una página de [Privacidad y cookies](frontend/public/privacidad.html) accesible desde el pie de página y una explicación del envío de archivos junto al selector.
+
+Los documentos subidos se procesan temporalmente en Render y no se almacenan permanentemente en una base de datos de la aplicación. Los proveedores de infraestructura pueden mantener registros técnicos propios. No subas información sensible o confidencial sin autorización. El diseño usa fuentes del sistema, sin descargas externas de Google Fonts.
+
+Para la política de seguridad, controles operativos, límites y divulgación responsable, consultá [SECURITY.md](SECURITY.md).
+
 ## Seguridad y límites
 
 - La API admite únicamente .xlsx, .xlsm y .csv.
+- Un guardia de API limita las cargas por instancia a 60 solicitudes/minuto por dirección de conexión y hasta 4 solicitudes activas (no sustituye un WAF). CORS y los orígenes admitidos están restringidos a GitHub Pages y desarrollo.
+- El backend devuelve cabeceras de seguridad y evita cachear los archivos/resultados. GitHub Pages incorpora una CSP parcial mediante metaetiqueta, ya que no admite headers configurables.
 - Un middleware ASGI rechaza cuerpos de petición que superan **10 MiB + 64 KiB de encabezados multipart**, incluso sin `Content-Length`. También se limita la lectura del archivo individual a 10 MiB.
 - Para Excel, además se valida la estructura OOXML y se rechazan archivos ZIP con más de 1000 entradas o más de 80 MiB declarados al descomprimir.
 - Los encabezados duplicados, hojas vacías y selección de hojas inexistentes generan errores de validación.
