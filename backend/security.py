@@ -6,6 +6,7 @@ edge WAF, a shared distributed rate limiter or resource isolation.
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import deque
@@ -140,7 +141,7 @@ class SecurityHeadersMiddleware:
                 )
                 headers["Cache-Control"] = "no-store, max-age=0"
                 headers["Pragma"] = "no-cache"
-                if scope.get("scheme") == "https":
+                if scope.get("scheme") == "https" or os.getenv("APP_ENV") == "production":
                     # Never includeSubDomains on shared provider domains.
                     headers["Strict-Transport-Security"] = "max-age=31536000"
             await send(message)
