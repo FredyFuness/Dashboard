@@ -15,6 +15,23 @@ Este proyecto ofrece un frontend estático público (GitHub Pages) y una API pú
 - Exportación Excel con neutralización de posibles fórmulas inyectadas. Sin logs de acceso de Uvicorn en Render.
 - Comprobaciones con pytest/Playwright y escaneos periódicos `pip-audit` / `npm audit`. Dependabot propone actualizaciones de librerías.
 
+### Modo de análisis local (sin transmisión de archivos)
+
+Por defecto, la interfaz analiza archivos CSV y Excel en el navegador y genera PDF/XLSX localmente. **No llama a la API con el contenido del documento**, ni utiliza almacenamiento persistente para los documentos. El usuario puede elegir expresamente el modo servidor para usar el procesamiento Python; nunca existe un cambio automático al servidor si falla el análisis local.
+
+El lector local valida extensiones y tamaño, comprueba los metadatos ZIP y los tamaños de expansión, no ejecuta macros ni fórmulas, y rechaza XML con declaraciones de entidades o DTD. El contenido local puede seguir siendo accesible para extensiones del navegador o aplicaciones maliciosas instaladas en el dispositivo; no es una sandbox de alta seguridad.
+
+### Protocolo de respuesta ante incidentes
+
+1. **Recepción y registro.** Identificar fecha, versión afectada, rutas técnicas y alcance del incidente sin incluir archivos o datos personales en issues públicos.
+2. **Contención.** Suspender la función o el despliegue comprometido, bloquear el abuso cuando sea posible y revocar secretos si se hubieran expuesto.
+3. **Investigación.** Examinar logs de GitHub Pages/Render según las condiciones de los proveedores; limitar el acceso a evidencias y evitar descargar documentos de usuarios salvo estricta necesidad.
+4. **Corrección y recuperación.** Preparar una rama con la mitigación, añadir pruebas de regresión, revisar CI y desplegar una versión corregida.
+5. **Evaluación de notificaciones.** Determinar, con asesoría jurídica cuando corresponda, si deben notificarse usuarios, proveedores o autoridades conforme a los requisitos aplicables y sus plazos.
+6. **Cierre y prevención.** Documentar causa probable, impacto confirmado (sin suposiciones), medidas realizadas, responsable y fecha; actualizar las salvaguardas y procedimientos.
+
+**Falta un canal privado verificado de contacto del responsable.** Antes de tratar datos empresariales sujetos a obligaciones contractuales o regulación, configurar uno y revisar el procedimiento con asesoría legal.
+
 ### Cookies y privacidad
 
 El código frontend no utiliza `document.cookie`, `localStorage`, cookies de sesión ni un servicio de analítica. No existe una finalidad que requiera un banner de consentimiento para cookies no esenciales. Existe una [política pública de privacidad y cookies](frontend/public/privacidad.html) y una explicación al lado del área de subida. Si se añade analítica/marketing en el futuro, se debe revisar la finalidad y la base de legitimación e implementar gestión de consentimiento antes de cargar esos servicios.
