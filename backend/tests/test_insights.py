@@ -52,3 +52,18 @@ def test_outlier_warning_is_descriptive_not_definitive():
     assert item["severity"] == "info"
     assert "IQR" in item["description"]
     assert "no demuestra" in item["suggestion"]
+
+
+def test_unnamed_excel_columns_are_grouped_in_one_warning():
+    frame = pd.DataFrame({
+        "Unnamed: 2": [1, None, None, 4],
+        "Unnamed: 3": [1, None, None, 4],
+        "Unnamed: 4": [1, None, None, 4],
+        "Importe": [100, 200, None, 400],
+    })
+    results = build_insights(frame, _columns(numeric=["Importe"]))
+    grouped = [item for item in results if "sin encabezado" in item["title"]]
+    assert len(grouped) == 1
+    assert "3 columnas" in grouped[0]["description"]
+    assert any("Importe" in item["title"] for item in results)
+    assert len(results) == 2
