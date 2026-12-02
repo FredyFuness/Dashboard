@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import FileUpload from './components/FileUpload'
 import Dashboard from './components/Dashboard'
+import Navbar from './components/Navbar'
+import Landing from './components/Landing'
+import useScrollReveal from './hooks/useScrollReveal'
 import { analyzeFile, exportReport } from './api'
 import type { DashboardData } from './types'
 import './App.css'
@@ -20,6 +23,7 @@ function App() {
   const [title, setTitle] = useState('')
   const [paletteIndex, setPaletteIndex] = useState(0)
   const latestRequest = useRef(0)
+  useScrollReveal(Boolean(data))
 
   const run = async (selectedFile: File, sheetName?: string) => {
     const requestId = ++latestRequest.current
@@ -33,6 +37,7 @@ function App() {
       }
       setData(result)
       setFile(selectedFile)
+      window.scrollTo({ top: 0, behavior: 'instant' })
     } catch (err) {
       if (requestId !== latestRequest.current) return
       setError(err instanceof Error ? err.message : 'Error desconocido')
@@ -63,46 +68,50 @@ function App() {
   }
 
   const reset = () => {
-    ++latestRequest.current // Ignore any response from an earlier request.
+    ++latestRequest.current
     setData(null)
     setFile(null)
     setError(null)
     setTitle('')
     setLoading(false)
+    setExporting(null)
     setPaletteIndex(0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>📊 Generador automático de dashboards</h1>
-        <p className="muted">Subí un archivo Excel o CSV y obtené indicadores, gráficos y observaciones.</p>
-      </header>
-
-      {!data && (
+      <a className="skip-link" href={data ? '#resumen' : '#subir-archivo'}>Saltar al contenido principal</a>
+      <Navbar active={Boolean(data)} />
+      {data && file ? (
         <>
-          <FileUpload onFileSelected={(f) => run(f)} disabled={loading} />
-          {loading && <p className="status">Analizando archivo…</p>}
-          {error && <p className="status error">{error}</p>}
+          {error && <div className="global-notice" role="alert">{error}</div>}
+          {loading && <div className="global-notice" role="status">Actualizando hoja…</div>}
+          <Dashboard
+            data={data}
+            title={title}
+            onTitleChange={setTitle}
+            paletteIndex={paletteIndex}
+            onPaletteChange={setPaletteIndex}
+            onSheetChange={(sheet) => run(file, sheet)}
+            onReset={reset}
+            loading={loading}
+            exporting={exporting}
+            onExport={download}
+          />
         </>
+      ) : (
+        <main>
+          <Landing onFileSelected={(selected) => run(selected)} loading={loading} error={error} />
+        </main>
       )}
-
-      {data && error && <p className="status error" role="alert">{error}</p>}
-      {data && loading && <p className="status" role="status">Actualizando hoja…</p>}
-      {data && file && (
-        <Dashboard
-          data={data}
-          title={title}
-          onTitleChange={setTitle}
-          paletteIndex={paletteIndex}
-          onPaletteChange={setPaletteIndex}
-          onSheetChange={(sheet) => run(file, sheet)}
-          onReset={reset}
-          loading={loading}
-          exporting={exporting}
-          onExport={download}
-        />
-      )}
+      <footer className="site-footer no-print">
+        <div className="page-container footer-inner">
+          <span>© {new Date().getFullYear()} DASHBOARD · Hecho para explorar datos</span>
+          <span>No se almacenan tus archivos en el servidor.</span>
+          <a href="#inicio">Volver arriba ↑</a>
+        </div>
+      </footer>
     </div>
   )
 }
