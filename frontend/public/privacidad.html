@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d1b" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'" />
+  <title>Privacidad y cookies — Dashboard</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.75 system-ui,-apple-system,'Segoe UI',sans-serif; background: #090e1d; color: #edf1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(780px,calc(100% - 36px)); margin: 0 auto; padding: 65px 0 100px; }
+    a { color: #b7acff; }
+    a:focus-visible { outline: 2px solid #b7acff; outline-offset: 4px; }
+    .back { display: inline-block; margin-bottom: 45px; text-decoration: none; font-weight: 700; font-size: .92rem; }
+    .eyebrow { font-weight: 800; letter-spacing: .16em; font-size: .74rem; color: #79d7c5; }
+    h1,h2 { font-family: system-ui,sans-serif; letter-spacing: -.035em; line-height: 1.2; }
+    h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin: 14px 0 24px; }
+    h2 { font-size: 1.32rem; margin: 38px 0 12px; }
+    p,li { color: #b8c6e2; }
+    .intro { font-size: 1.08rem; line-height: 1.85; }
+    .panel { border: 1px solid #364363; background: #151e34; padding: 22px 25px; border-radius: 14px; margin: 30px 0; }
+    .panel strong { color: #e7e4ff; }
+    ul { padding-left: 23px; }
+    li { margin: 8px 0; }
+    footer { margin-top: 50px; padding-top: 24px; border-top: 1px solid #324061; color: #8396b8; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Volver a Dashboard</a>
+    <p class="eyebrow">TRANSPARENCIA Y PROTECCIÓN DE DATOS</p>
+    <h1>Privacidad y cookies</h1>
+    <p class="intro">Esta política describe cómo funciona el análisis de archivos y qué datos trata la aplicación Dashboard. Es una descripción de su implementación actual; no sustituye las condiciones de los proveedores de alojamiento.</p>
+    <p><strong>Última actualización:</strong> 1 de diciembre de 2026.</p>
+
+    <div class="panel">
+      <strong>En resumen:</strong> no utilizamos cookies de analítica o publicidad, no creamos cuentas y no guardamos los archivos que subís en una base de datos de la aplicación. Para analizarlos, sí se envían temporalmente al servidor de la API.
+    </div>
+
+    <section aria-labelledby="datos">
+      <h2 id="datos">1. Qué información se procesa</h2>
+      <p>Cuando seleccionás un archivo Excel o CSV, se envía por una conexión HTTPS al backend alojado en Render para generar indicadores, gráficos, observaciones y reportes. Esto incluye el contenido de las celdas y los encabezados de las hojas seleccionadas. La vista previa y los resultados regresan a tu navegador.</p>
+      <p>La aplicación no solicita registros de usuario, contraseñas, números de identificación ni datos personales para funcionar. No deberías subir documentos que contengan datos personales sensibles, contraseñas, secretos comerciales o información confidencial sin contar con autorización para su tratamiento.</p>
+    </section>
+
+    <section aria-labelledby="finalidad">
+      <h2 id="finalidad">2. Para qué se usan y cuánto tiempo se conservan</h2>
+      <p>Los archivos se procesan únicamente para ejecutar el análisis o crear el reporte solicitado. El backend no incorpora una base de datos de documentos ni guarda copias permanentes de los archivos. La carga multipart puede utilizar almacenamiento temporal durante el procesamiento, que se libera al finalizar la solicitud. El archivo seleccionado y el resultado permanecen en la memoria de tu navegador hasta que recargues o cierres la página.</p>
+      <p>Los servicios de alojamiento o infraestructura pueden registrar datos técnicos de conexión y aplicar sus propias políticas de seguridad, operación y conservación. No controlamos todos esos registros y por eso no afirmamos que ninguna información técnica pueda quedar registrada fuera de la aplicación.</p>
+    </section>
+
+    <section aria-labelledby="proveedores">
+      <h2 id="proveedores">3. Servicios que intervienen</h2>
+      <ul>
+        <li><strong>GitHub Pages:</strong> entrega los archivos públicos del sitio web.</li>
+        <li><strong>Render:</strong> aloja la API que recibe y procesa temporalmente los documentos enviados para su análisis.</li>
+      </ul>
+      <p>Estos proveedores pueden operar infraestructura fuera de El Salvador. Consultá sus respectivas políticas de privacidad para conocer su tratamiento de información técnica. La aplicación no utiliza servicios externos de analítica, publicidad ni descargas de fuentes de Google.</p>
+    </section>
+
+    <section aria-labelledby="cookies">
+      <h2 id="cookies">4. Cookies y tecnologías similares</h2>
+      <p><strong>La versión actual de Dashboard no instala cookies propias</strong> de sesión, personalización, analítica ni publicidad, y no utiliza almacenamiento local del navegador para rastrear a quienes visitan la página. Por ese motivo, no mostramos un cuadro de «Aceptar cookies» ni solicitamos un consentimiento para rastreo inexistente.</p>
+      <p>Los navegadores y proveedores de alojamiento pueden aplicar controles técnicos fuera de los que gestiona esta aplicación. Si en el futuro se incorporan cookies no esenciales, analítica u otras herramientas de seguimiento, se actualizará esta política y se incorporará un mecanismo para aceptar o rechazar las opciones correspondientes antes de activarlas.</p>
+    </section>
+
+    <section aria-labelledby="seguridad">
+      <h2 id="seguridad">5. Medidas de seguridad</h2>
+      <ul>
+        <li>Tránsito cifrado mediante HTTPS entre el navegador y los servicios publicados.</li>
+        <li>Validación de formatos, límites de tamaño y controles ante cargas excesivas.</li>
+        <li>Políticas de origen entre el frontend y la API, encabezados de seguridad y límites de solicitudes.</li>
+        <li>Ausencia de cuentas, sesiones o bases de datos con documentos de usuarios.</li>
+      </ul>
+      <p>Ninguna medida técnica ofrece seguridad absoluta. El sitio público no incorpora cifrado de extremo a extremo: el servidor necesita leer el archivo para procesarlo.</p>
+    </section>
+
+    <section aria-labelledby="derechos">
+      <h2 id="derechos">6. Consultas y derechos</h2>
+      <p>El código está mantenido en <a href="https://github.com/FredyFuness/Dashboard" rel="noopener noreferrer">FredyFuness/Dashboard</a>. Podés consultar el perfil del responsable del proyecto en <a href="https://github.com/FredyFuness" rel="noopener noreferrer">GitHub</a> para solicitar un canal de contacto privado. <strong>No publiques datos personales ni archivos confidenciales en incidencias públicas de GitHub.</strong></p>
+      <p>Como no se guarda un historial de archivos enviados, la aplicación no puede recuperar cargas anteriores ni localizar documentos asociados a una persona. Las solicitudes sobre registros administrados por proveedores están sujetas a sus propias políticas. Para una operación comercial o con datos personales regulados, debe habilitarse un contacto privado identificable y completar una revisión jurídica de esta política.</p>
+    </section>
+
+    <footer>Dashboard · Información de privacidad de la versión pública. <a href="./">Volver al sitio</a></footer>
+  </main>
+</body>
+</html>
