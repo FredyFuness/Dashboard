@@ -375,3 +375,36 @@ button:not(:disabled):hover, .button-primary:hover, .nav-cta:hover { transform: 
   .table-wrapper td { color: black !important; }
   .data-section { break-before: page; }
 }
+
+/* Long uploaded file names remain readable instead of clipping in one line. */
+.title-input {
+  display: block;
+  field-sizing: content;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+  min-height: 1.3em;
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 640px) and (min-height: 701px) {
+  .sequence-section { height: 185svh; }
+  .sequence-sticky {
+    position: sticky;
+    top: var(--nav-height);
+    min-height: calc(100svh - var(--nav-height));
+    padding-block: 20px;
+    gap: 18px;
+    justify-content: center;
+  }
+  .sequence-copy .section-overline { margin-bottom: 12px; }
+  .sequence-step { margin-bottom: 10px; }
+  .sequence-copy h2 { font-size: clamp(2rem, 8vw, 2.7rem); }
+  .sequence-copy p { margin-top: 9px; font-size: 12px; line-height: 1.55; }
+  .sequence-progress { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sequence-section { height: auto !important; }
+  .sequence-sticky { position: relative !important; }
+}
