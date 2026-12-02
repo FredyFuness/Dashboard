@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import FileUpload from './components/FileUpload'
 import Dashboard from './components/Dashboard'
 import Navbar from './components/Navbar'
 import Landing from './components/Landing'
@@ -37,7 +36,7 @@ function App() {
       }
       setData(result)
       setFile(selectedFile)
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      window.scrollTo({ top: 0, behavior: 'auto' })
     } catch (err) {
       if (requestId !== latestRequest.current) return
       setError(err instanceof Error ? err.message : 'Error desconocido')
@@ -76,7 +75,7 @@ function App() {
     setLoading(false)
     setExporting(null)
     setPaletteIndex(0)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   return (
