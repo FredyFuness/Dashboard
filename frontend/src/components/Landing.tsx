@@ -59,6 +59,7 @@ export default function Landing({ onFileSelected, loading, error }: Props) {
         <div className="upload-panel" data-reveal>
           <div className="panel-top"><span className="panel-indicator" /><span>NUEVO ANÁLISIS</span><span className="panel-state">LISTO PARA EMPEZAR</span></div>
           <FileUpload onFileSelected={onFileSelected} disabled={loading} />
+          <p className="upload-privacy-note">🔒 Tu archivo se enviará por HTTPS a nuestro servidor para procesarlo temporalmente. No se guarda una copia permanente. No subás datos sensibles ni confidenciales sin autorización. <a href={`${import.meta.env.BASE_URL}privacidad.html`}>Ver privacidad y cookies</a>.</p>
           {loading && <p className="status" role="status">Analizando archivo…</p>}
           {error && <p className="status error" role="alert">{error}</p>}
           <div className="upload-panel-footer"><span>✓ .xlsx</span><span>✓ .xlsm</span><span>✓ .csv</span><span>Máx. 10 MiB</span></div>
