@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Landing from './components/Landing'
 import useScrollReveal from './hooks/useScrollReveal'
 import { analyzeFile, exportReport } from './api'
+import { analyzeLocalFile, exportLocalReport } from './local'
 import type { DashboardData } from './types'
 import './App.css'
 
@@ -14,6 +15,7 @@ const defaultTitle = (fileName: string) => {
 }
 
 function App() {
+  const [processingMode, setProcessingMode] = useState<'local' | 'server'>('local')
   const [file, setFile] = useState<File | null>(null)
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(false)
@@ -29,7 +31,10 @@ function App() {
     setLoading(true)
     setError(null)
     try {
-      const result = await analyzeFile(selectedFile, sheetName)
+      // Never fall back to the backend automatically. Server mode is explicit.
+      const result = processingMode === 'local'
+        ? await analyzeLocalFile(selectedFile, sheetName)
+        : await analyzeFile(selectedFile, sheetName)
       if (requestId !== latestRequest.current) return
       if (!file || file !== selectedFile) {
         setTitle(defaultTitle(selectedFile.name))
@@ -50,7 +55,9 @@ function App() {
     setExporting(format)
     setError(null)
     try {
-      const blob = await exportReport(file, data.selectedSheet, format)
+      const blob = processingMode === 'local'
+        ? exportLocalReport(data, format)
+        : await exportReport(file, data.selectedSheet, format)
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
@@ -88,6 +95,7 @@ function App() {
           {loading && <div className="global-notice" role="status">Actualizando hoja…</div>}
           <Dashboard
             data={data}
+            processingMode={processingMode}
             title={title}
             onTitleChange={setTitle}
             paletteIndex={paletteIndex}
@@ -101,13 +109,20 @@ function App() {
         </>
       ) : (
         <main>
-          <Landing onFileSelected={(selected) => run(selected)} loading={loading} error={error} />
+          <Landing
+            onFileSelected={(selected) => run(selected)}
+            processingMode={processingMode}
+            onModeChange={setProcessingMode}
+            loading={loading}
+            error={error}
+          />
         </main>
       )}
       <footer className="site-footer no-print">
         <div className="page-container footer-inner">
           <span>© {new Date().getFullYear()} DASHBOARD · Hecho para explorar datos</span>
-          <span>Los archivos se procesan temporalmente; no guardamos copias permanentes.</span>
+          <span>Elegí análisis local o en servidor · Sin copias permanentes en la aplicación.</span>
+          <a href={`${import.meta.env.BASE_URL}terminos.html`}>Términos de uso</a>
           <a href={`${import.meta.env.BASE_URL}privacidad.html`}>Privacidad y cookies</a>
           <a href="#inicio">Volver arriba ↑</a>
         </div>

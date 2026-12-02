@@ -23,13 +23,29 @@ La interfaz incorpora una portada **hero full-bleed**, un área de importación 
 
 La sección «Cómo funciona» incluye **6 fotogramas SVG** originales en `frontend/public/sequence/`, actualizados conforme el usuario desplaza la página. Las tarjetas usan **scroll reveal** mediante IntersectionObserver. Ambas experiencias respetan `prefers-reduced-motion`; no requieren bibliotecas adicionales. El diseño admite pantallas móviles, navegación por teclado y estilos de impresión.
 
-Después de subir un archivo, se mantiene la API de análisis, la selección de hojas, los KPI, las observaciones estadísticas y las descargas PDF/Excel. Las advertencias duplicadas de columnas sin encabezado (`Unnamed:`) se consolidan en un único aviso, sin modificar los datos originales.
+Después de elegir un archivo, se puede utilizar el análisis local o la API, la selección de hojas, los KPI, las observaciones estadísticas y las descargas PDF/Excel. Las advertencias duplicadas de columnas sin encabezado (`Unnamed:`) se consolidan en un único aviso, sin modificar los datos originales.
+
+## Modo privado: análisis local o en servidor
+
+La opción predeterminada es **En mi navegador**. Excel (.xlsx/.xlsm) y CSV se leen, analizan y exportan localmente desde el frontend; los datos del documento no se envían a Render ni a otra API. El usuario puede cambiar expresamente a **En el servidor**, que utiliza FastAPI/Python con carga HTTPS. Si una importación local falla, **nunca** se cambia automáticamente al modo remoto.
+
+El modo local:
+- No necesita credenciales, registro, cookies ni almacenar archivos en una base de datos.
+- Lee libros OOXML mediante APIs nativas del navegador (ZIP y XML), sin descargar paquetes externos adicionales; no ejecuta macros, fórmulas ni código del archivo.
+- Calcula KPIs, gráficos, alertas de datos faltantes y observaciones IQR; permite seleccionar hojas.
+- Genera PDF y Excel (.xlsx) en el mismo dispositivo. Ambos contienen resúmenes y observaciones; la vista previa del Excel se limita a 50 filas.
+- Acepta hasta 10 MiB por archivo y limita el tamaño descomprimido de entradas ZIP (80 MiB totales).
+- Puede diferir del análisis Python para libros complejos, formatos y estilos de fechas poco habituales, CSVs ambiguos o cálculos de fecha/agrupaciones. Los libros con fórmulas se analizan usando únicamente sus valores almacenados.
+- Limita el modo local a **25 000 filas** por hoja (además del límite de 10 MiB y 200 columnas). Para datos más grandes, se puede elegir expresamente el modo servidor.
+- No sube los archivos al servidor; el sitio web sigue descargando el código desde GitHub Pages.
+
+Los usuarios tienen acceso a los [Términos de uso](frontend/public/terminos.html) y a la [Política de privacidad y cookies](frontend/public/privacidad.html). Los términos son un borrador informativo para una herramienta gratuita y necesitan revisión legal y un canal privado de contacto antes de uso comercial regulado.
 
 ## Privacidad y cookies
 
 El frontend no instala cookies propias ni incorpora servicios de analítica o publicidad. Por tanto, **no se muestra un banner de consentimiento para cookies inexistentes**. Se ofrece una página de [Privacidad y cookies](frontend/public/privacidad.html) accesible desde el pie de página y una explicación del envío de archivos junto al selector.
 
-Los documentos subidos se procesan temporalmente en Render y no se almacenan permanentemente en una base de datos de la aplicación. Los proveedores de infraestructura pueden mantener registros técnicos propios. No subas información sensible o confidencial sin autorización. El diseño usa fuentes del sistema, sin descargas externas de Google Fonts.
+En modo local, los documentos permanecen en la memoria del navegador. Solo se envían temporalmente a Render cuando se selecciona expresamente el modo servidor; no se almacenan permanentemente en una base de datos de la aplicación. Los proveedores de infraestructura pueden mantener registros técnicos propios. No subas información sensible o confidencial sin autorización. El diseño usa fuentes del sistema, sin descargas externas de Google Fonts.
 
 Para la política de seguridad, controles operativos, límites y divulgación responsable, consultá [SECURITY.md](SECURITY.md).
 
@@ -98,7 +114,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Los workflows de `.github/workflows/backend-tests.yml` y `.github/workflows/frontend-checks.yml` realizan estas comprobaciones en cada pull request. Los E2E incluyen cargas de CSV/Excel, renderizado y descargas PDF/Excel contra una API FastAPI real.
+Los workflows de `.github/workflows/backend-tests.yml` y `.github/workflows/frontend-checks.yml` realizan estas comprobaciones en cada pull request. Los E2E incluyen ambos modos: verifican que las cargas CSV/Excel y las exportaciones locales no envían datos a la API, y también prueban la vía FastAPI real.
 
 ## Deploy
 
@@ -110,7 +126,7 @@ Los workflows de `.github/workflows/backend-tests.yml` y `.github/workflows/fron
 ## Limitaciones actuales
 
 - CSV admite separadores habituales (coma, punto y coma, tabulador y barra vertical) y codificación UTF-8 o Windows-1252.
-- Se permite un máximo de 100 000 filas y 200 columnas por tabla, aparte de los límites de carga.
+- El backend permite hasta 100 000 filas y 200 columnas; el lector local limita el tamaño y la expansión ZIP para proteger los recursos del navegador.
 - No admite `.xls` antiguos ni datos procedentes directamente de Google Sheets.
 - Los resúmenes de tendencias requieren suficientes fechas diferentes y usan comparaciones descriptivas, no inferencia causal.
 - Los reportes PDF descargados son un resumen textual; para exportar los gráficos visualmente, utilizá el botón **Imprimir dashboard con gráficos** y elegí Guardar como PDF.

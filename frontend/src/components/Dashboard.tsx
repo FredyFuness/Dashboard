@@ -6,6 +6,7 @@ import InsightsPanel from './InsightsPanel'
 
 interface Props {
   data: DashboardData
+  processingMode: 'local' | 'server'
   title: string
   onTitleChange: (title: string) => void
   paletteIndex: number
@@ -19,6 +20,7 @@ interface Props {
 
 export default function Dashboard({
   data,
+  processingMode,
   title,
   onTitleChange,
   paletteIndex,
@@ -35,7 +37,7 @@ export default function Dashboard({
       <section className="workspace-hero">
         <div className="workspace-glow" aria-hidden="true" />
         <div className="page-container">
-          <div className="workspace-eyebrow"><span className="live-dot" /> WORKSPACE / ANÁLISIS ACTIVO <span className="workspace-tag">ARCHIVO IMPORTADO</span></div>
+          <div className="workspace-eyebrow"><span className="live-dot" /> WORKSPACE / ANÁLISIS ACTIVO <span className="workspace-tag">{processingMode === 'local' ? '🔒 ANÁLISIS LOCAL · SIN CARGA' : '☁️ PROCESADO EN SERVIDOR'}</span></div>
           <div className="workspace-heading">
             <div className="workspace-title-wrap">
               <label htmlFor="workspace-title" className="title-caption">NOMBRE DEL DASHBOARD <span>· Editable</span></label>
@@ -48,7 +50,11 @@ export default function Dashboard({
                 onChange={(event) => onTitleChange(event.target.value)}
                 aria-label="Nombre del dashboard"
               />
-              <p className="workspace-description">Tu archivo, presentado como un espacio de análisis visual.</p>
+              <p className="workspace-description">
+                {processingMode === 'local'
+                  ? 'Archivo procesado en tu navegador. Tu información no fue enviada al servidor.'
+                  : 'Archivo procesado temporalmente en el servidor de Render.'}
+              </p>
             </div>
             <div className="workspace-actions no-print">
               <button className="button-subtle" onClick={onReset}>↶ Subir otro archivo</button>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#080d1b"/>
+  <meta name="referrer" content="no-referrer"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'"/>
+  <title>Términos de uso — Dashboard</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.75 system-ui,-apple-system,'Segoe UI',sans-serif; background: #090e1d; color: #edf1ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(790px,calc(100% - 36px)); margin: 0 auto; padding: 60px 0 95px; }
+    a { color: #b7acff; }
+    a:focus-visible { outline: 2px solid #b7acff; outline-offset: 4px; }
+    .back { display: inline-block; margin-bottom: 42px; text-decoration: none; font-weight: 700; font-size: .92rem; }
+    .eyebrow { font-weight: 800; letter-spacing: .16em; font-size: .74rem; color: #79d7c5; }
+    h1,h2 { letter-spacing: -.035em; line-height: 1.2; }
+    h1 { font-size: clamp(2.2rem,6vw,4rem); margin: 14px 0 24px; }
+    h2 { font-size: 1.32rem; margin: 38px 0 12px; }
+    p,li { color: #b8c6e2; }
+    .intro { font-size: 1.08rem; }
+    .panel { border: 1px solid #384767; background: #151e34; padding: 22px 25px; border-radius: 14px; margin: 30px 0; }
+    .panel strong { color: #e7e4ff; }
+    ul { padding-left: 22px; }
+    li { margin: 8px 0; }
+    footer { margin-top: 50px; padding-top: 24px; border-top: 1px solid #324061; color: #8396b8; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← Volver a Dashboard</a>
+    <p class="eyebrow">CONDICIONES DE USO PÚBLICO</p>
+    <h1>Términos de uso</h1>
+    <p class="intro">Dashboard es una herramienta pública y gratuita para explorar archivos Excel y CSV y generar representaciones estadísticas. Podés utilizarla para fines personales, educativos o de trabajo, respetando los derechos de otras personas y la legislación aplicable.</p>
+    <p><strong>Última actualización:</strong> 1 de diciembre de 2026.</p>
+
+    <div class="panel"><strong>Antes de empezar:</strong> podés elegir <strong>análisis local</strong> (los documentos se leen en tu navegador, sin enviarlos al servidor) o <strong>análisis en servidor</strong> (el documento se envía a Render para su procesamiento temporal). El modo local es el predeterminado. Elegir el servidor es una acción expresa.</div>
+
+    <section aria-labelledby="servicio">
+      <h2 id="servicio">1. Naturaleza de la herramienta</h2>
+      <p>La aplicación ofrece análisis descriptivos, indicadores, gráficos y reportes generados automáticamente. No es un servicio de auditoría, certificación, contabilidad, asesoría legal o financiera y no reemplaza la revisión de un profesional cuando corresponda. El código está disponible en <a href="https://github.com/FredyFuness/Dashboard" rel="noopener noreferrer">el repositorio público</a>.</p>
+    </section>
+
+    <section aria-labelledby="responsabilidad">
+      <h2 id="responsabilidad">2. Responsabilidades de quien utiliza Dashboard</h2>
+      <ul>
+        <li>Subir únicamente información que tiene derecho o autorización para utilizar y procesar.</li>
+        <li>Si incluye datos personales de terceros, contar con la base legal necesaria para su tratamiento y cumplir los deberes de información y seguridad que correspondan.</li>
+        <li>Comprobar las cifras, fórmulas, encabezados, gráficos, unidades y conclusiones antes de tomar decisiones o distribuir reportes.</li>
+        <li>No intentar vulnerar el servicio, saturarlo, eludir sus límites técnicos ni cargar archivos diseñados para causar daños.</li>
+      </ul>
+      <p>No se recomienda utilizar el modo servidor con contraseñas, datos de salud, documentos de identidad, información personal sensible, secretos comerciales o archivos sujetos a confidencialidad sin una evaluación y autorización previas.</p>
+    </section>
+
+    <section aria-labelledby="licencias">
+      <h2 id="licencias">3. Propiedad de los archivos y permisos técnicos</h2>
+      <p>Conservás los derechos que correspondan sobre tus archivos. Dashboard no solicita la cesión de tu contenido. Cuando elegís expresamente el modo servidor, autorizás únicamente las operaciones técnicas necesarias para recibir, leer y analizar temporalmente el archivo y devolverte sus resultados; esa autorización no implica un permiso para publicar, vender o reutilizar el documento.</p>
+      <p>En modo local el archivo se procesa mediante código que se ejecuta en tu navegador. El archivo y los resultados pueden mantenerse en memoria mientras la página esté abierta; la aplicación no los guarda en una base de datos.</p>
+    </section>
+
+    <section aria-labelledby="resultados">
+      <h2 id="resultados">4. Exactitud y límites de funcionamiento</h2>
+      <p>El análisis es automatizado y puede interpretar mal algunas fechas, categorías, unidades, hojas con encabezados combinados o columnas numéricas que representan identificadores. El lector local no ejecuta macros ni fórmulas; solo utiliza los valores almacenados en el documento. Algunas funciones avanzadas de Excel, formatos poco habituales o archivos grandes podrían no ser compatibles.</p>
+      <p>La herramienta se ofrece en su estado actual, sin prometer disponibilidad ininterrumpida o precisión absoluta. Esta información no excluye ni limita derechos o responsabilidades que legalmente no puedan excluirse.</p>
+    </section>
+
+    <section aria-labelledby="servicios">
+      <h2 id="servicios">5. Servicios externos y disponibilidad</h2>
+      <p>GitHub Pages distribuye la interfaz. Render procesa archivos únicamente cuando se elige el modo servidor. Ambos proveedores pueden procesar datos técnicos de conexión conforme a sus políticas. El servicio podría modificarse, suspenderse por mantenimiento o establecer límites para prevenir abusos.</p>
+    </section>
+
+    <section aria-labelledby="privacidad">
+      <h2 id="privacidad">6. Privacidad, cookies e incidentes</h2>
+      <p>Consultá la <a href="./privacidad.html">política de privacidad y cookies</a> para conocer los datos tratados, los proveedores y los derechos correspondientes. Esta versión no usa cookies propias de publicidad o analítica. No se garantiza que ninguna infraestructura de terceros conserve registros técnicos.</p>
+      <p>Si detectás una vulnerabilidad o un uso indebido de datos, no publiques archivos privados ni detalles explotables en un issue público. Consultá el archivo <a href="https://github.com/FredyFuness/Dashboard/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a> y solicitá un canal privado mediante el <a href="https://github.com/FredyFuness" rel="noopener noreferrer">perfil del mantenedor</a>.</p>
+    </section>
+
+    <section aria-labelledby="cambios">
+      <h2 id="cambios">7. Cambios y legislación aplicable</h2>
+      <p>Los términos pueden actualizarse cuando cambien las funciones, los proveedores o las obligaciones aplicables. La versión más reciente estará disponible en esta página con su fecha de actualización. Cuando corresponda, el uso de Dashboard estará sujeto a las normas imperativas aplicables, incluidas las de protección de datos, consumidores y responsabilidad civil.</p>
+      <p>Este documento es un borrador informativo orientado a una herramienta gratuita. Antes de ofrecer servicios comerciales, firmar contratos con empresas o procesar datos personales sujetos a requisitos específicos, debe ser revisado por asesoría legal y completarse con un contacto privado del responsable.</p>
+    </section>
+
+    <footer>Dashboard · <a href="./">Volver al sitio</a> · <a href="./privacidad.html">Privacidad y cookies</a></footer>
+  </main>
+</body>
+</html>

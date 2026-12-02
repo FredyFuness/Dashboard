@@ -37,18 +37,19 @@
     <p><strong>Última actualización:</strong> 1 de diciembre de 2026.</p>
 
     <div class="panel">
-      <strong>En resumen:</strong> no utilizamos cookies de analítica o publicidad, no creamos cuentas y no guardamos los archivos que subís en una base de datos de la aplicación. Para analizarlos, sí se envían temporalmente al servidor de la API.
+      <strong>En resumen:</strong> el análisis local es la opción predeterminada y no envía tus archivos a Render. Solo cuando elegís explícitamente «En el servidor» se envía el documento para procesarlo temporalmente. No usamos cookies de analítica o publicidad, ni creamos cuentas o una base de datos con tus archivos.
     </div>
 
     <section aria-labelledby="datos">
       <h2 id="datos">1. Qué información se procesa</h2>
-      <p>Cuando seleccionás un archivo Excel o CSV, se envía por una conexión HTTPS al backend alojado en Render para generar indicadores, gráficos, observaciones y reportes. Esto incluye el contenido de las celdas y los encabezados de las hojas seleccionadas. La vista previa y los resultados regresan a tu navegador.</p>
+      <p><strong>Modo local (predeterminado):</strong> los archivos Excel y CSV se leen, analizan y exportan íntegramente mediante código ejecutado en tu navegador. Sus celdas y contenidos no se transmiten a la API ni a Render. El navegador sigue descargando los archivos públicos necesarios para mostrar la aplicación, y el proveedor de alojamiento puede registrar datos técnicos de conexión.</p>
+      <p><strong>Modo servidor (opcional):</strong> cuando lo elegís expresamente, el archivo se transmite por HTTPS al backend alojado en Render. El contenido se analiza temporalmente en la API, y el navegador recibe indicadores, gráficos y reportes. También se envían las hojas seleccionadas cuando cambiás de hoja y el archivo cuando solicitás una exportación en este modo.</p>
       <p>La aplicación no solicita registros de usuario, contraseñas, números de identificación ni datos personales para funcionar. No deberías subir documentos que contengan datos personales sensibles, contraseñas, secretos comerciales o información confidencial sin contar con autorización para su tratamiento.</p>
     </section>
 
     <section aria-labelledby="finalidad">
       <h2 id="finalidad">2. Para qué se usan y cuánto tiempo se conservan</h2>
-      <p>Los archivos se procesan únicamente para ejecutar el análisis o crear el reporte solicitado. El backend no incorpora una base de datos de documentos ni guarda copias permanentes de los archivos. La carga multipart puede utilizar almacenamiento temporal durante el procesamiento, que se libera al finalizar la solicitud. El archivo seleccionado y el resultado permanecen en la memoria de tu navegador hasta que recargues o cierres la página.</p>
+      <p>En modo local, el archivo y los resultados permanecen en la memoria del navegador mientras está abierta la aplicación, sin transmisión del contenido a la API. En modo servidor, el archivo se usa para generar el análisis o reporte solicitado y no se incorpora a una base de datos de documentos de la aplicación. El procesamiento multipart puede utilizar almacenamiento temporal que se libera al finalizar la solicitud. La aplicación no conserva copias permanentes de los archivos.</p>
       <p>Los servicios de alojamiento o infraestructura pueden registrar datos técnicos de conexión y aplicar sus propias políticas de seguridad, operación y conservación. No controlamos todos esos registros y por eso no afirmamos que ninguna información técnica pueda quedar registrada fuera de la aplicación.</p>
     </section>
 
@@ -56,7 +57,7 @@
       <h2 id="proveedores">3. Servicios que intervienen</h2>
       <ul>
         <li><strong>GitHub Pages:</strong> entrega los archivos públicos del sitio web.</li>
-        <li><strong>Render:</strong> aloja la API que recibe y procesa temporalmente los documentos enviados para su análisis.</li>
+        <li><strong>Render:</strong> aloja la API que recibe los documentos exclusivamente al elegir el modo servidor; no recibe el contenido de los archivos analizados en modo local.</li>
       </ul>
       <p>Estos proveedores pueden operar infraestructura fuera de El Salvador. Consultá sus respectivas políticas de privacidad para conocer su tratamiento de información técnica. La aplicación no utiliza servicios externos de analítica, publicidad ni descargas de fuentes de Google.</p>
     </section>
@@ -70,21 +71,21 @@
     <section aria-labelledby="seguridad">
       <h2 id="seguridad">5. Medidas de seguridad</h2>
       <ul>
-        <li>Tránsito cifrado mediante HTTPS entre el navegador y los servicios publicados.</li>
+        <li>El modo local procesa datos sin transmitir sus contenidos a la API. El modo servidor utiliza HTTPS entre el navegador y la infraestructura publicada.</li>
         <li>Validación de formatos, límites de tamaño y controles ante cargas excesivas.</li>
         <li>Políticas de origen entre el frontend y la API, encabezados de seguridad y límites de solicitudes.</li>
         <li>Ausencia de cuentas, sesiones o bases de datos con documentos de usuarios.</li>
       </ul>
-      <p>Ninguna medida técnica ofrece seguridad absoluta. El sitio público no incorpora cifrado de extremo a extremo: el servidor necesita leer el archivo para procesarlo.</p>
+      <p>Ninguna medida técnica ofrece seguridad absoluta. En modo servidor no hay cifrado de extremo a extremo: el servidor necesita leer el documento. En modo local, los archivos no se envían al servidor, pero siguen estando sujetos a la seguridad del dispositivo y navegador utilizados.</p>
     </section>
 
     <section aria-labelledby="derechos">
       <h2 id="derechos">6. Consultas y derechos</h2>
       <p>El código está mantenido en <a href="https://github.com/FredyFuness/Dashboard" rel="noopener noreferrer">FredyFuness/Dashboard</a>. Podés consultar el perfil del responsable del proyecto en <a href="https://github.com/FredyFuness" rel="noopener noreferrer">GitHub</a> para solicitar un canal de contacto privado. <strong>No publiques datos personales ni archivos confidenciales en incidencias públicas de GitHub.</strong></p>
-      <p>Como no se guarda un historial de archivos enviados, la aplicación no puede recuperar cargas anteriores ni localizar documentos asociados a una persona. Las solicitudes sobre registros administrados por proveedores están sujetas a sus propias políticas. Para una operación comercial o con datos personales regulados, debe habilitarse un contacto privado identificable y completar una revisión jurídica de esta política.</p>
+      <p>No se conserva un historial de documentos ni de archivos analizados, por lo que la aplicación no puede recuperar cargas anteriores. Los proveedores externos conservan sus propios registros según sus políticas. Para una operación comercial o con datos personales regulados debe facilitarse un contacto privado identificable y completarse una revisión jurídica de esta política.</p>
     </section>
 
-    <footer>Dashboard · Información de privacidad de la versión pública. <a href="./">Volver al sitio</a></footer>
+    <footer>Dashboard · Información de privacidad de la versión pública. <a href="./">Volver al sitio</a> · <a href="./terminos.html">Términos de uso</a></footer>
   </main>
 </body>
 </html>

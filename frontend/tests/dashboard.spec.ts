@@ -3,6 +3,7 @@ import path from 'node:path'
 
 test('CSV upload, real API analysis, Excel and PDF download', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('radio', { name: /En el servidor/ }).check()
   await page.locator('input[type="file"]').setInputFiles({
     name: 'ventas.csv',
     mimeType: 'text/csv',
@@ -32,6 +33,7 @@ test('CSV upload, real API analysis, Excel and PDF download', async ({ page }) =
 
 test('real bundled Excel file loads and chart is rendered', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('radio', { name: /En el servidor/ }).check()
   await page.locator('input[type="file"]').setInputFiles(
     path.resolve(process.cwd(), '../test_data.xlsx'),
   )
@@ -43,6 +45,7 @@ test('real bundled Excel file loads and chart is rendered', async ({ page }) => 
 
 test('upload extension errors are shown before hitting API', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('radio', { name: /En el servidor/ }).check()
   await page.locator('input[type="file"]').setInputFiles({
     name: 'archivo.txt',
     mimeType: 'text/plain',
@@ -86,6 +89,7 @@ test('mobile layout has no horizontal overflow and upload stays accessible', asy
 
 test('dashboard shows bento overview and accessible chart and data sections', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('radio', { name: /En el servidor/ }).check()
   await page.locator('input[type="file"]').setInputFiles(
     path.resolve(process.cwd(), '../test_data.xlsx'),
   )

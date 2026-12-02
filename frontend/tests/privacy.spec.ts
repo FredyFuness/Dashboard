@@ -12,7 +12,7 @@ test('privacy policy is accessible and no tracking cookies are set', async ({ pa
   await page.goto('/')
   const csp = page.locator('meta[http-equiv="Content-Security-Policy"]')
   await expect(csp).toHaveAttribute('content', /script-src 'self'/)
-  await expect(page.getByText(/Tu archivo se enviará por HTTPS/)).toBeVisible()
+  await expect(page.getByText(/Modo local: tu archivo se analiza en este dispositivo/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Privacidad y cookies', exact: true })).toBeVisible()
 
   expect(await page.context().cookies()).toHaveLength(0)
