@@ -62,7 +62,7 @@ jobs:
           grep -q '"status":"ok"' /tmp/dashboard-public-health.json
       - name: Upload browser traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dashboard-playwright-traces
           path: frontend/test-results/
